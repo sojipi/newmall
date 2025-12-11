@@ -1,0 +1,48 @@
+/**
+ * 阿里云OSS配置模板文件
+ * 
+ * 使用说明：
+ * 1. 复制此文件并重命名为 oss.js
+ * 2. 替换以下占位符为您的真实配置：
+ *    - YOUR_ACCESS_KEY_ID: 您的阿里云AccessKey ID
+ *    - YOUR_ACCESS_KEY_SECRET: 您的阿里云AccessKey Secret
+ *    - YOUR_BUCKET_NAME: 您的OSS存储桶名称
+ *    - YOUR_ENDPOINT: 您的OSS服务端点
+ * 
+ * 安全提醒：
+ * - 切勿将此文件提交到Git仓库
+ * - 定期轮换AccessKey
+ * - 在阿里云控制台设置适当的权限
+ * - 考虑使用RAM子账号而非主账号AccessKey
+ */
+
+const ossConfig = {
+    // 阿里云AccessKey ID
+    accessKeyId: 'YOUR_ACCESS_KEY_ID',
+    
+    // 阿里云AccessKey Secret
+    accessKeySecret: 'YOUR_ACCESS_KEY_SECRET',
+    
+    // OSS存储桶名称
+    bucketName: 'YOUR_BUCKET_NAME',
+    
+    // OSS服务端点
+    endpoint: 'YOUR_ENDPOINT',
+    
+    // 区域（如：oss-cn-beijing）
+    region: 'YOUR_REGION',
+    
+    // 上传配置
+    uploadConfig: {
+        // 最大文件大小（字节）
+        maxSize: 10 * 1024 * 1024, // 10MB
+        
+        // 允许的文件类型
+        allowedTypes: ['image/jpeg', 'image/png', 'image/gif', 'video/mp4'],
+        
+        // 超时时间（毫秒）
+        timeout: 30000
+    }
+}
+
+export default ossConfig

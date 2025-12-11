@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店铺页面购物车功能演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f8f8f8;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .feature-section {
+            margin-bottom: 30px;
+        }
+        
+        .feature-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-title::before {
+            content: '✨';
+            margin-right: 8px;
+        }
+        
+        .feature-list {
+            list-style: none;
+        }
+        
+        .feature-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-item::before {
+            content: '✅';
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+        
+        .demo-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .demo-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        
+        .highlight {
+            color: #68d391;
+        }
+        
+        .orange {
+            color: #ed8936;
+        }
+        
+        .blue {
+            color: #4299e1;
+        }
+        
+        .instructions {
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .instructions h3 {
+            color: #234e52;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            color: #2c7a7b;
+            line-height: 1.6;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .tech-tag {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f7fafc;
+            color: #718096;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 店铺页面购物车功能</h1>
+            <p>完整的商品购物车解决方案</p>
+        </div>
+        
+        <div class="content">
+            <div class="feature-section">
+                <h2 class="feature-title">核心功能特性</h2>
+                <ul class="feature-list">
+                    <li class="feature-item">商品购物车按钮 - 点击触发规格选择</li>
+                    <li class="feature-item">规格选择弹窗 - 颜色、尺寸、数量选择</li>
+                    <li class="feature-item">购物车数据管理 - 本地存储持久化</li>
+                    <li class="feature-item">购物车状态展示 - 数量徽章和总价显示</li>
+                    <li class="feature-item">购物车弹窗 - 商品管理和数量调整</li>
+                    <li class="feature-item">智能数据合并 - 相同规格商品自动合并</li>
+                    <li class="feature-item">空购物车处理 - 自动隐藏和状态恢复</li>
+                </ul>
+            </div>
+            
+            <div class="demo-section">
+                <h3 class="demo-title">📱 使用演示</h3>
+                <div class="instructions">
+                    <h3>操作流程：</h3>
+                    <p>1. 点击商品的 <strong>➕ 按钮</strong> 打开规格选择弹窗</p>
+                    <p>2. 选择商品的 <strong>颜色</strong> 和 <strong>规格</strong></p>
+                    <p>3. 调整购买 <strong>数量</strong></p>
+                    <p>4. 点击 <strong>加入购物车</strong> 按钮</p>
+                    <p>5. 底部购物车栏显示商品数量和总价</p>
+                    <p>6. 点击购物车栏查看已添加商品</p>
+                    <p>7. 在购物车弹窗中可以调整数量或删除商品</p>
+                </div>
+            </div>
+            
+            <div class="feature-section">
+                <h2 class="feature-title">技术实现</h2>
+                <div class="tech-stack">
+                    <span class="tech-tag">Vue.js 2.x</span>
+                    <span class="tech-tag">uni-app</span>
+                    <span class="tech-tag">SCSS</span>
+                    <span class="tech-tag">本地存储</span>
+                    <span class="tech-tag">响应式设计</span>
+                </div>
+                
+                <div class="code-block">
+<span class="blue">// 核心数据结构</span>
+<span class="highlight">data</span>() {
+  <span class="orange">return</span> {
+    <span class="highlight">cartItems</span>: [],           <span class="blue">// 购物车商品列表</span>
+    <span class="highlight">showSpecDialog</span>: <span class="orange">false</span>, <span class="blue">// 规格选择弹窗状态</span>
+    <span class="highlight">showCartModal</span>: <span class="orange">false</span>,  <span class="blue">// 购物车弹窗状态</span>
+    <span class="highlight">selectedProduct</span>: {},     <span class="blue">// 当前选中商品</span>
+  }
+}
+                </div>
+                
+                <div class="code-block">
+<span class="blue">// 加入购物车核心逻辑</span>
+<span class="highlight">addToCart</span>() {
+  <span class="orange">const</span> cartItem = {
+    <span class="highlight">id</span>: <span class="orange">this</span>.selectedProduct.id,
+    <span class="highlight">title</span>: <span class="orange">this</span>.selectedProduct.title,
+    <span class="highlight">color</span>: <span class="orange">this</span>.selectedColor,
+    <span class="highlight">size</span>: <span class="orange">this</span>.selectedSize,
+    <span class="highlight">quantity</span>: <span class="orange">this</span>.selectedQuantity
+  };
+  
+  <span class="blue">// 检查是否已存在相同规格商品</span>
+  <span class="orange">const</span> existIndex = <span class="orange">this</span>.cartItems.findIndex(item => 
+    item.id === cartItem.id && 
+    item.color === cartItem.color && 
+    item.size === cartItem.size
+  );
+  
+  <span class="orange">if</span> (existIndex !== -<span class="highlight">1</span>) {
+    <span class="orange">this</span>.cartItems[existIndex].quantity += cartItem.quantity;
+  } <span class="orange">else</span> {
+    <span class="orange">this</span>.cartItems.push(cartItem);
+  }
+}
+                </div>
+            </div>
+            
+            <div class="feature-section">
+                <h2 class="feature-title">数据持久化</h2>
+                <ul class="feature-list">
+                    <li class="feature-item">使用 uni.setStorageSync 本地存储</li>
+                    <li class="feature-item">页面加载时自动恢复购物车数据</li>
+                    <li class="feature-item">数据变更时实时保存</li>
+                    <li class="feature-item">异常处理确保数据安全</li>
+                </ul>
+                
+                <div class="code-block">
+<span class="blue">// 保存购物车数据</span>
+<span class="highlight">saveCartData</span>() {
+  <span class="orange">try</span> {
+    uni.<span class="highlight">setStorageSync</span>(<span class="orange">'shop_cart_data'</span>, <span class="orange">this</span>.cartItems);
+  } <span class="orange">catch</span> (e) {
+    console.<span class="highlight">error</span>(<span class="orange">'保存购物车数据失败:'</span>, e);
+  }
+}
+
+<span class="blue">// 加载购物车数据</span>
+<span class="highlight">loadCartData</span>() {
+  <span class="orange">try</span> {
+    <span class="orange">const</span> cartData = uni.<span class="highlight">getStorageSync</span>(<span class="orange">'shop_cart_data'</span>);
+    <span class="orange">if</span> (cartData && Array.<span class="highlight">isArray</span>(cartData)) {
+      <span class="orange">this</span>.cartItems = cartData;
+    }
+  } <span class="orange">catch</span> (e) {
+    console.<span class="highlight">error</span>(<span class="orange">'加载购物车数据失败:'</span>, e);
+  }
+}
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3>🎯 关键特性说明：</h3>
+                <p><strong>智能合并：</strong> 相同商品的相同规格会自动合并数量，避免重复条目</p>
+                <p><strong>状态管理：</strong> 购物车为空时自动隐藏底部栏，恢复默认状态</p>
+                <p><strong>用户体验：</strong> 流畅的弹窗动画和即时的操作反馈</p>
+                <p><strong>数据安全：</strong> 完善的错误处理和数据验证机制</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            ✨ 购物车功能已完成 - 支持完整的商品选购流程 ✨
+        </div>
+    </div>
+</body>
+</html>

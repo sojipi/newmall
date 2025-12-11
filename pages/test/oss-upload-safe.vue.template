@@ -1,0 +1,324 @@
+/**
+ * OSS上传测试页面 - 安全版本
+ * 
+ * 使用说明：
+ * 1. 此文件是用于测试OSS上传功能的安全模板
+ * 2. 实际使用时需要：
+ *    - 从配置文件中读取OSS配置
+ *    - 或者通过环境变量获取敏感信息
+ *    - 切勿在代码中硬编码AccessKey
+ * 
+ * 安全提醒：
+ * - 不要在代码中直接写入AccessKey ID和Secret
+ * - 使用配置文件或环境变量管理敏感信息
+ * - 定期轮换AccessKey
+ * - 使用最小权限原则配置RAM权限
+ */
+
+export default {
+	data() {
+		return {
+			// OSS配置 - 应该从配置文件读取
+			// 重要：不要在此处硬编码真实配置！
+			ossConfig: {
+				endpoint: '', // 从配置文件读取
+				bucketName: '', // 从配置文件读取
+				accessKeyId: '', // 从配置文件读取
+				accessKeySecret: '' // 从配置文件读取
+			},
+
+			// 文件列表
+			imageList: [],
+			videoList: [],
+
+			// 上传日志
+			uploadLogs: [],
+
+			// 上传模式：mock-模拟上传, oss-直接上传OSS
+			uploadMode: 'mock' // 默认使用模拟模式，避免意外使用真实配置
+		}
+	},
+
+	computed: {
+		hasFilesToUpload() {
+			return this.imageList.some(item => item.status === '待上传') ||
+			       this.videoList.some(item => item.status === '待上传')
+		}
+	},
+
+	onLoad() {
+		this.addLog('页面加载完成', 'info')
+		this.loadOSSConfig()
+	},
+
+	methods: {
+		// 加载OSS配置
+		loadOSSConfig() {
+			// 重要：从配置文件或环境变量加载OSS配置
+			// 不要在此处硬编码真实配置！
+			
+			// 示例：从配置文件加载
+			// import ossConfig from '@/config/oss.js'
+			// this.ossConfig = ossConfig
+			
+			// 示例：从环境变量加载
+			// this.ossConfig = {
+			//   endpoint: process.env.OSS_ENDPOINT,
+			//   bucketName: process.env.OSS_BUCKET,
+			//   accessKeyId: process.env.OSS_ACCESS_KEY_ID,
+			//   accessKeySecret: process.env.OSS_ACCESS_KEY_SECRET
+			// }
+			
+			this.addLog('OSS配置未加载，使用模拟模式', 'warning')
+		},
+
+		// 检查配置是否完整
+		checkOSSConfig() {
+			const config = this.ossConfig
+			if (!config.endpoint || !config.bucketName || !config.accessKeyId || !config.accessKeySecret) {
+				this.addLog('OSS配置不完整，无法上传真实文件', 'error')
+				return false
+			}
+			return true
+		},
+
+		// 选择图片
+		chooseImage() {
+			uni.chooseImage({
+				count: 9,
+				sizeType: ['original', 'compressed'],
+				sourceType: ['album', 'camera'],
+				success: (res) => {
+					console.log('选择图片成功:', res)
+
+					const tempFilePaths = res.tempFilePaths || []
+
+					if (tempFilePaths.length === 0) {
+						this.addLog('未选择任何图片', 'info')
+						return
+					}
+
+					tempFilePaths.forEach((tempFilePath, index) => {
+						this.imageList.push({
+							localPath: tempFilePath,
+							status: '待上传',
+							ossUrl: '',
+							name: `image_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}.jpg`
+						})
+					})
+
+					this.addLog(`选择了 ${tempFilePaths.length} 张图片`, 'info')
+				},
+				fail: (error) => {
+					console.error('选择图片失败:', error)
+					this.addLog(`选择图片失败: ${error.errMsg || '未知错误'}`, 'error')
+				}
+			})
+		},
+
+		// 选择视频
+		chooseVideo() {
+			uni.chooseVideo({
+				sourceType: ['album', 'camera'],
+				maxDuration: 60,
+				compressed: true,
+				success: (res) => {
+					console.log('选择视频成功:', res)
+
+					if (!res.tempFilePath) {
+						this.addLog('未选择视频文件', 'info')
+						return
+					}
+
+					this.videoList.push({
+						localPath: res.tempFilePath,
+						status: '待上传',
+						ossUrl: '',
+						name: `video_${Date.now()}_${Math.random().toString(36).substr(2, 9)}.mp4`
+					})
+
+					this.addLog('选择了 1 个视频', 'info')
+				},
+				fail: (error) => {
+					console.error('选择视频失败:', error)
+					this.addLog(`选择视频失败: ${error.errMsg || '未知错误'}`, 'error')
+				}
+			})
+		},
+
+		// 删除图片
+		deleteImage(index) {
+			this.imageList.splice(index, 1)
+			this.addLog('删除了一张图片', 'info')
+		},
+
+		// 删除视频
+		deleteVideo(index) {
+			this.videoList.splice(index, 1)
+			this.addLog('删除了一个视频', 'info')
+		},
+
+		// 清空所有文件
+		clearAll() {
+			this.imageList = []
+			this.videoList = []
+			this.uploadLogs = []
+			this.addLog('清空所有文件', 'info')
+		},
+
+		// 上传所有文件
+		async uploadAll() {
+			if (this.uploadMode === 'mock') {
+				this.mockUpload()
+				return
+			}
+
+			if (!this.checkOSSConfig()) {
+				return
+			}
+
+			this.addLog('开始批量上传...', 'info')
+
+			// 上传图片
+			for (let i = 0; i < this.imageList.length; i++) {
+				if (this.imageList[i].status === '待上传') {
+					await this.uploadFile(this.imageList[i], 'image', i)
+				}
+			}
+
+			// 上传视频
+			for (let i = 0; i < this.videoList.length; i++) {
+				if (this.videoList[i].status === '待上传') {
+					await this.uploadFile(this.videoList[i], 'video', i)
+				}
+			}
+
+			this.addLog('批量上传完成', 'success')
+		},
+
+		// 模拟上传（安全模式）
+		mockUpload() {
+			this.addLog('模拟上传模式 - 不会上传真实文件', 'info')
+			
+			const allFiles = [...this.imageList, ...this.videoList]
+			allFiles.forEach((file, index) => {
+				if (file.status === '待上传') {
+					file.status = '上传中...'
+					setTimeout(() => {
+						file.status = '上传成功'
+						file.ossUrl = `https://mock-oss.example.com/${file.name}`
+						this.addLog(`${file.name} 模拟上传成功`, 'success')
+					}, 1000 + index * 500)
+				}
+			})
+		},
+
+		// 上传单个文件（真实上传）
+		async uploadFile(fileItem, fileType, index) {
+			try {
+				fileItem.status = '上传中...'
+				this.addLog(`开始上传 ${fileItem.name}`, 'info')
+
+				// 获取文件信息
+				const fileInfo = await this.getFileInfo(fileItem.localPath)
+
+				// 生成OSS上传参数
+				const ossParams = this.generateOSSParams(fileItem.name, fileInfo.type)
+
+				// 执行上传
+				const uploadResult = await this.doUpload(fileItem.localPath, ossParams)
+
+				// 生成完整的文件访问URL
+				const fileUrl = `https://${this.ossConfig.bucketName}.oss-cn-beijing.aliyuncs.com/${fileItem.name}`
+
+				// 更新文件状态
+				fileItem.status = '上传成功'
+				fileItem.ossUrl = fileUrl
+
+				this.addLog(`${fileItem.name} 上传成功`, 'success')
+				this.addLog(`访问地址: ${fileUrl}`, 'info')
+
+			} catch (error) {
+				fileItem.status = '上传失败'
+				this.addLog(`${fileItem.name} 上传失败: ${error.message}`, 'error')
+			}
+		},
+
+		// 获取文件信息
+		async getFileInfo(filePath) {
+			return new Promise((resolve, reject) => {
+				uni.getFileInfo({
+					filePath: filePath,
+					success: (res) => {
+						const ext = filePath.split('.').pop().toLowerCase()
+						let type = 'application/octet-stream'
+
+						if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)) {
+							type = `image/${ext === 'jpg' ? 'jpeg' : ext}`
+						} else if (['mp4', 'avi', 'mov', 'wmv', 'flv', '3gp'].includes(ext)) {
+							type = `video/${ext}`
+						}
+
+						resolve({
+							size: res.size,
+							type: type
+						})
+					},
+					fail: (error) => {
+						reject(error)
+					}
+				})
+			})
+		},
+
+		// 生成OSS上传参数
+		generateOSSParams(fileName, fileType) {
+			// 重要：此函数需要真实的OSS配置
+			// 在实际实现中，这里应该生成真实的OSS上传参数
+			// 包括policy、signature等
+			
+			this.addLog('生成OSS上传参数 - 需要真实配置', 'warning')
+			return {
+				key: fileName,
+				policy: '', // 需要真实配置
+				OSSAccessKeyId: '', // 需要真实配置
+				signature: '', // 需要真实配置
+				success_action_status: '200'
+			}
+		},
+
+		// 执行上传
+		async doUpload(filePath, ossParams) {
+			// 重要：此函数需要实现真实的OSS上传逻辑
+			// 在实际实现中，这里应该调用uni.uploadFile上传到OSS
+			
+			this.addLog('执行OSS上传 - 需要实现真实上传逻辑', 'warning')
+			return new Promise((resolve, reject) => {
+				// 模拟上传延迟
+				setTimeout(() => {
+					reject(new Error('未实现真实OSS上传逻辑'))
+				}, 1000)
+			})
+		},
+
+		// 添加日志
+		addLog(message, type = 'info') {
+			const timestamp = new Date().toLocaleTimeString()
+			this.uploadLogs.unshift({
+				timestamp,
+				message,
+				type
+			})
+
+			// 限制日志数量
+			if (this.uploadLogs.length > 50) {
+				this.uploadLogs = this.uploadLogs.slice(0, 50)
+			}
+		},
+
+		// 清除日志
+		clearLogs() {
+			this.uploadLogs = []
+		}
+	}
+}

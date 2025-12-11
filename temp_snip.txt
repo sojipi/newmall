@@ -1,0 +1,6 @@
+.product-sales {
+						font-size: 28rpx;
+						color: #FA4D0E;
+						font-family: 'PingFang SC';
+						flex: 1;
+			

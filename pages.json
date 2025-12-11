@@ -1,0 +1,262 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "",
+				"app-plus": {
+					"titleNView": {
+						"type": "transparent"
+					}
+				}
+			}
+		},
+		{
+            "path" : "pages/login/login",
+            "style" : {
+				"navigationBarTitleText": "登录",
+				"navigationStyle": "custom"
+			}
+        },
+		{
+            "path" : "pages/login/phone-login",
+            "style" : {
+				"navigationBarTitleText": "手机号登录",
+				"navigationStyle": "custom"
+			}
+        },
+	
+		{
+			"path": "pages/product/product",
+			"style": {
+				"navigationBarTitleText": "详情展示",
+				"app-plus": {
+					"titleNView": {
+						"type": "transparent"
+					}
+				}
+			}
+		}, {
+			"path": "pages/set/set",
+			"style": {
+				"navigationBarTitleText": "设置"
+			}
+		},
+
+		{
+			"path": "pages/userinfo/userinfo",
+			"style": {
+				"navigationBarTitleText": "修改资料"
+			}
+		}, {
+			"path": "pages/cart/cart",
+			"style": {
+				"navigationBarTitleText": "购物车"
+			}
+		},
+		//  {
+		// 	"path": "pages/user/user",
+		// 	"style": {
+		// 		"navigationBarTitleText": "我的",
+		// 		// #ifdef MP
+		// 		"navigationStyle": "custom",
+		// 		// #endif
+		// 		"app-plus": {
+		// 			"bounce": "none",
+		// 			"titleNView": {
+		// 				"type": "transparent",
+		// 				"buttons": [{
+		// 						"fontSrc": "/static/yticon.ttf",
+		// 						"text": "\ue60f",
+		// 						"fontSize": "24",
+		// 						"color": "#303133",
+		// 						"width": "46px",
+		// 						"background": "rgba(0,0,0,0)"
+		// 					},
+		// 					{
+		// 						"fontSrc": "/static/yticon.ttf",
+		// 						"text": "\ue744",
+		// 						"fontSize": "28",
+		// 						"color": "#303133",
+		// 						"background": "rgba(0,0,0,0)",
+		// 						"redDot": true
+		// 					}
+		// 				]
+		// 			}
+		// 		}
+		// 	}
+		// },
+		 {
+			"path": "pages/detail/detail",
+			"style": {
+				"navigationBarTitleText": "",
+				"app-plus": {
+					"titleNView": {
+						"type": "transparent"
+					}
+				}
+			}
+		}, {
+			"path": "pages/order/order",
+			"style": {
+				"enablePullDownRefresh": true,
+
+				"navigationBarTitleText": "我的订单",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+		}, {
+			"path": "pages/money/money",
+			"style": {}
+		}, {
+			"path": "pages/order/createOrder",
+			"style": {
+				"navigationBarTitleText": "提交订单"
+			}
+		}, {
+			"path": "pages/order/orderDetail",
+			"style": {
+				"navigationBarTitleText": "订单详情"
+			}
+
+		}, 
+		{
+			"path": "pages/order/refund",
+			"style": {
+				"navigationBarTitleText": "退换"
+			}
+		},
+		{
+			"path": "pages/address/address",
+			"style": {
+				"navigationBarTitleText": "收货地址"
+			}
+		},
+		{
+			"path": "pages/about/about",
+			"style": {
+				"navigationBarTitleText": "关于卖达客",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/terms/terms",
+			"style": {
+				"navigationBarTitleText": "使用须知",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/policy/userAgreement",
+			"style": {
+				"navigationBarTitleText": "用户协议",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/policy/privacy",
+			"style": {
+				"navigationBarTitleText": "隐私政策",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/account/delete",
+			"style": {
+				"navigationBarTitleText": "注销账号",
+				"navigationStyle": "custom"
+			}
+		},
+		 {
+			"path": "pages/address/addressSelect",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		 {
+			"path": "pages/money/pay",
+			"style": {
+				"navigationBarTitleText": "支付"
+			}
+		},
+		{
+			"path": "pages/money/paySuccess",
+			"style": {
+				"navigationBarTitleText": "支付成功"
+			}
+		}
+	    ,{
+            "path" : "pages/notice/notice",
+            "style" : {
+				"navigationBarTitleText": "通知"
+			}
+        }
+        ,{
+            "path" : "pages/category/category",
+            "style" : {
+				"navigationBarTitleText": "分类",
+				"app-plus": {
+					"bounce": "none"
+				}
+			}
+        }
+        ,{
+            "path" : "pages/product/list",
+            "style" : {
+				"enablePullDownRefresh": true,
+				"navigationBarTitleText": "商品列表"
+			}
+        }
+        ,{
+            "path" : "pages/shop/shop",
+            "style" : {
+				"navigationBarTitleText": "欢迎光临我的卖达客网店",
+				"enablePullDownRefresh": false
+			}
+        }
+        ,{
+            "path" : "pages/test/api-test",
+            "style" : {
+				"navigationBarTitleText": "接口测试"
+			}
+        }
+ 
+        ,{
+            "path" : "pages/test/location-test",
+            "style" : {
+				"navigationBarTitleText": "定位功能测试"
+			}
+        },
+		{
+            "path" : "pages/user/user",
+			"style" : {
+				"navigationBarTitleText": " "
+			}
+        }
+        ,{
+            "path" : "pages/test/oss-upload",
+			"style" : {
+				"navigationBarTitleText": "OSS上传测试"
+			}
+        }
+    ],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#FFFFFF",
+		"backgroundColor": "#f8f8f8"
+	},
+
+
+	"condition" : { //模式配置，仅开发期间生效
+		"current": 0, //当前激活的模式(list 的索引项)
+		"list": [
+			{
+				"name": "111", //模式名称
+				"path": "pages/address/addressSelect", //启动页面，必选
+				"query": "" //启动参数，在页面的onLoad函数里面得到
+			}
+		]
+	}
+}

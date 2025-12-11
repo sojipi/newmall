@@ -1,0 +1,57 @@
+/**
+ * 高德地图配置文件 - 模板文件
+ * 
+ * 使用说明：
+ * 1. 复制此文件并重命名为 amap.js
+ * 2. 替换下方的占位符为您自己的高德地图API密钥
+ * 3. 确保 amap.js 已被添加到 .gitignore 中
+ */
+
+export default {
+  // Web服务API密钥
+  key: 'YOUR_AMAP_WEB_KEY', // 请替换为您的高德地图Web服务API Key
+  
+  // JavaScript API密钥
+  jsApiKey: 'YOUR_AMAP_JS_API_KEY', // 请替换为您的高德地图JavaScript API Key
+  
+  // 安全密钥
+  securityJsCode: 'YOUR_SECURITY_JS_CODE', // 请替换为您的安全密钥
+  
+  // API接口地址
+  apis: {
+    // 逆地理编码
+    regeo: 'https://restapi.amap.com/v3/geocode/regeo',
+    // 地理编码
+    geo: 'https://restapi.amap.com/v3/geocode/geo',
+    // 输入提示
+    inputtips: 'https://restapi.amap.com/v3/assistant/inputtips',
+    // 周边搜索
+    around: 'https://restapi.amap.com/v3/place/around',
+    // 关键字搜索
+    text: 'https://restapi.amap.com/v3/place/text'
+  },
+  
+  // 默认配置
+  defaults: {
+    // 坐标系类型
+    coordType: 'wgs84',
+    // 搜索半径
+    radius: 1000,
+    // 返回结果详细程度
+    extensions: 'all',
+    // 默认城市
+    city: '全国',
+    // 地图缩放级别
+    zoom: 16,
+    // 地图样式
+    mapStyle: 'amap://styles/normal'
+  },
+  
+  // 地图插件配置
+  plugins: [
+    'AMap.Geocoder',      // 地理编码
+    'AMap.PlaceSearch',   // 地点搜索
+    'AMap.AutoComplete',  // 输入提示
+    'AMap.Geolocation'    // 定位
+  ]
+}

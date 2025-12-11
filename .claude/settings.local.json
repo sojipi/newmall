@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "mcp__ide__getDiagnostics",
+      "mcp__figma-dev-mode-mcp-server__get_code",
+      "mcp__figma-dev-mode-mcp-server__get_metadata",
+      "Bash(cat:*)",
+      "WebFetch(domain:blog.csdn.net)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

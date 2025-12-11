@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店铺页面预览</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8f8f8;
+        }
+        .preview-container {
+            max-width: 375px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .preview-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .navigation-link {
+            display: inline-block;
+            margin: 10px;
+            padding: 8px 16px;
+            background: #007aff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="preview-title">店铺页面创建完成！</h1>
+    
+    <div class="preview-container">
+        <h2>页面功能说明：</h2>
+        <ul>
+            <li>✅ 店铺头部信息展示（店名、评分、标签）</li>
+            <li>✅ 商品搜索功能</li>
+            <li>✅ 分类标签切换</li>
+            <li>✅ 商品列表展示</li>
+            <li>✅ 底部操作栏（首页、购物车、客服）</li>
+            <li>✅ 响应式设计</li>
+        </ul>
+        
+        <h2>页面路径：</h2>
+        <p><code>pages/shop/shop</code></p>
+        
+        <h2>使用方法：</h2>
+        <p>在其他页面通过以下方式跳转到店铺页面：</p>
+        <pre><code>uni.navigateTo({
+    url: '/pages/shop/shop?shopId=123'
+});</code></pre>
+        
+        <h2>主要特色：</h2>
+        <ul>
+            <li>渐变背景的店铺头部设计</li>
+            <li>圆形店铺头像和星级评分</li>
+            <li>横向滚动的分类标签</li>
+            <li>瀑布流商品展示</li>
+            <li>固定底部操作栏</li>
+        </ul>
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="#" class="navigation-link">返回项目</a>
+    </div>
+</body>
+</html>

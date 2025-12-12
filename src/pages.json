@@ -216,13 +216,19 @@
 			}
         }
         ,{
+            "path" : "pages/shop-new/shop-new",
+            "style" : {
+				"navigationBarTitleText": "奶之鲜鲜奶屋",
+				"enablePullDownRefresh": false
+			}
+        }
+        ,{
             "path" : "pages/test/api-test",
             "style" : {
 				"navigationBarTitleText": "接口测试"
 			}
-        }
- 
-        ,{
+        },
+        {
             "path" : "pages/test/location-test",
             "style" : {
 				"navigationBarTitleText": "定位功能测试"

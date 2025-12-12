@@ -201,6 +201,12 @@
 				}
 			}
         }
+			,	{
+			"path": "pages/new-shop/new-shop",
+			"style": {
+				"navigationBarTitleText": "奶之鲜鲜奶屋"
+			}
+		}
         ,{
             "path" : "pages/product/list",
             "style" : {

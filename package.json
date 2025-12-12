@@ -11,6 +11,8 @@
     "crypto-js": "^4.2.0"
   },
   "devDependencies": {
+    "@dcloudio/uni-cli-shared": "^2.0.2-4080720251210002",
+    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-3000020210521001",
     "cross-env": "^7.0.3"
   },
   "keywords": [

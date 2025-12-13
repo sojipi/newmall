@@ -1,9 +1,40 @@
-﻿<template>
+﻿﻿<template>
 	<view class="shop-container">
+		<!-- 轮播图 -->
+		<view class="carousel" v-if="carouselList && carouselList.length > 0">
+			<swiper indicator-dots circular=true duration="400">
+				<swiper-item class="swiper-item" v-for="(item,index) in carouselList" :key="index">
+					<view class="image-wrapper" @click="onCarouselItemClick(item)">
+						<video
+							v-if="item.isVideo"
+							:id="'carousel-video-' + index"
+							:src="item.fileUrl"
+							class="carousel-video"
+							:controls="item.playing"
+							:autoplay="false"
+							@ended="item.playing = false"
+						></video>
+						<image
+							v-else
+							:src="item.fileUrl"
+							class="loaded"
+							mode="aspectFill"
+						></image>
+						<view v-if="item.isVideo && !item.playing" class="play-btn" @click.stop="playVideo(index, item)">
+							<image src="/static/icons/play.png" mode="aspectFit" class="play-icon"></image>
+						</view>
+					</view>
+				</swiper-item>
+			</swiper>
+		</view>
+
+
 		<!-- 店铺头部信息卡片 -->
 		<view class="shop-header-card">
 			<view class="shop-main-info">
-				<image :src="shopInfo.avatar || shopInfo.logoImg || '/static/temp/shop-avatar.jpg'" mode="aspectFill" class="shop-logo"></image>
+				<view class="shop-logo-section">
+					<image :src="shopInfo.avatar || shopInfo.logoImg || '/static/temp/shop-avatar.jpg'" mode="aspectFill" class="shop-logo"></image>
+				</view>
 				<view class="shop-details">
 					<view class="shop-name">{{ shopInfo.name || shopInfo.storeName || '胖师傅商馆' }}</view>
 					<view class="shop-stats">
@@ -26,16 +57,11 @@
 							<text class="stat-value">{{ formatNumber(shopInfo.fansTotal) || '93' }}</text>
 						</view>
 					</view>
-					<view class="shop-info-line">
-						<text class="distance"> {{ shopInfo.distance || '1.2公里' }}</text>
-						<text class="divider">|</text>
-						<text class="sales">已售 {{ shopInfo.orderTotal || 59 }} 单</text>
-					</view>
-					<view class="shop-address">{{ shopInfo.address || '陕西省西市市介休市义棠镇 44 号门店' }}</view>
+					<!-- <view class="shop-address">{{ shopInfo.address || '陕西省西市市介休市义棠镇 44 号门店' }}</view> -->
 					
 				</view>
 				<view class="shop-location-icon">
-					<image :src="qrcodeUrl || '/static/icons/7.svg'" mode="aspectFit" class="location-img" @click="openQrcodeModal"></image>
+					<!-- <image :src="qrcodeUrl || '/static/icons/7.svg'" mode="aspectFit" class="location-img" @click="openQrcodeModal"></image> -->
 					<view class="phone-section">
 						<image src="/static/icons/8.svg" mode="aspectFit" class="phone-bg"></image>
 						<view class="phone-content" @click="callShopPhone">
@@ -45,6 +71,12 @@
 					</view>
 				</view>
 				
+			</view>
+			<!-- shop-info-line 移动到 shop-main-info 下面 -->
+			<view class="shop-info-line">
+				<text class="distance"> {{ shopInfo.distance || '1.2公里' }}</text>
+				<text class="divider">|</text>
+				<text class="sales">已售 {{ shopInfo.orderTotal || 59 }} 单</text>
 			</view>
 			
 			<!-- 运费说明区域 -->
@@ -119,6 +151,7 @@
 			<!-- 右侧商品列表 -->
 			<view class="right-products">
 				<scroll-view scroll-y class="products-scroll" @scrolltolower="loadMoreProducts" lower-threshold="50">
+
 					<view class="products-list">
 						<!-- 普通商品列表 -->
 						<view
@@ -391,6 +424,7 @@ import { API_CONFIG } from '../../config/index.js'
 export default {
   data() {
     return {
+			carouselList: [], // 轮播图列表（来自commodityList）
 			searchKeyword: '',
 			useSearchKeyword: false,
 			currentCategoryIndex: 0,
@@ -658,6 +692,19 @@ export default {
 		}, 1000);
 	},
 		methods: {
+		// 轮播图点击 - 跳转商品详情
+		onCarouselItemClick(item) {
+			if (item.isVideo && item.playing) return;
+			uni.navigateTo({
+				url: `/pages/product/product?id=${item.id}`
+			});
+		},
+		// 播放视频
+		playVideo(index, item) {
+			this.$set(item, 'playing', true);
+			const videoContext = uni.createVideoContext('carousel-video-' + index, this);
+			videoContext && videoContext.play();
+		},
 		// 检查通知栏文本是否需要滚动
 		checkNoticeScrollNeeded() {
 			const noticeText = this.shopInfo.storeIntroduce || this.shopInfo.storeAdverDesc || '';
@@ -1009,6 +1056,16 @@ export default {
 						const commodityList = this.formatProductList(data.commodityList);
 						// 将商品添加到推荐列表中
 						// 初始化不在此处覆盖商品列表，统一由分类接口（全部）填充
+
+						// 设置轮播图数据
+						this.carouselList = data.commodityList.map(item => {
+							const isVideo = item.fileType === 1 || /\.(mp4|mov|avi|wmv|flv|webm)$/i.test(item.fileUrl);
+							return {
+								...item,
+								isVideo,
+								playing: false
+							};
+						});
 					}
 				}
 			} catch (error) {
@@ -2607,62 +2664,118 @@ toggleCartDrawer() {
 <style lang="scss">
 /* 注意：视觉样式（颜色/间距/字体等）统一在 pages/shop/shop-figma-styles.scss 维护。
    本文件仅保留结构/布局相关样式，避免重复与优先级冲突。*/
+
+/* 轮播图样式 */
+.carousel {
+	height: 722rpx;
+	position: relative;
+	swiper {
+		height: 100%;
+	}
+	.image-wrapper {
+		width: 100%;
+		height: 100%;
+		position: relative;
+	}
+	.swiper-item {
+		display: flex;
+		justify-content: center;
+		align-content: center;
+		height: 750rpx;
+		overflow: hidden;
+		image {
+			width: 100%;
+			height: 100%;
+		}
+	}
+	.carousel-video {
+		width: 100%;
+		height: 100%;
+	}
+	.play-btn {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		width: 100rpx;
+		height: 100rpx;
+		background: rgba(0, 0, 0, 0.5);
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		.play-icon {
+			width: 50rpx;
+			height: 50rpx;
+		}
+	}
+	::v-deep .uni-swiper-dots {
+		.uni-swiper-dot {
+			width: 20rpx !important;
+			height: 6rpx !important;
+			border-radius: 3rpx !important;
+			background-color: #333 !important;
+			margin: 0 6rpx !important;
+			&.uni-swiper-dot-active {
+				background-color: #FA4D0E !important;
+			}
+		}
+	}
+	/deep/ .uni-swiper-dots {
+		.uni-swiper-dot {
+			width: 20rpx !important;
+			height: 6rpx !important;
+			border-radius: 3rpx !important;
+			background-color: #333 !important;
+			margin: 0 6rpx !important;
+			&.uni-swiper-dot-active {
+				background-color: #FA4D0E !important;
+			}
+		}
+	}
+}
+
 .shop-container {
 	background-color: #ffffff;
-	height: 100vh;
+	height: auto;
 	display: flex;
 	flex-direction: column;
 	position: relative;
 }
 
-/* 页面整体高度与布局修复，确保内部scroll-view有固定高度 */
-page, body, html { overflow: hidden !important; height: 100% !important; }
+/* 页面整体高度与布局修复，取消固定高度限制 */
+page, body, html { height: auto !important; }
 .shop-container {
-  height: 100vh;
+  min-height: auto;
   display: flex;
   flex-direction: column;
-  overflow: hidden !important; /* 禁用外层滚动 */
 }
 
-/* 主体内容：左右布局区域填充剩余高度 */
+/* 主体内容：左右布局区域 - 取消固定高度 */
 .main-content {
-  flex: 1;
-  min-height: 0; /* 关键：让子项可缩放 */
   display: flex;
-  overflow: hidden !important; /* 自身不滚动 */
   position: relative;
 }
 
-/* 左侧分类列固定宽度，内部scroll占满 */
-/* 左侧分类列：自己不滚，内部scroll填充 */
+/* 左侧分类列：支持滚动 - 取消固定高度 */
 .left-categories {
   width: 216rpx;
-  height: 100%;
-  overflow: hidden !important;
   position: relative;
   flex-shrink: 0;
 }
 .left-categories .category-scroll {
-  position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
   height: auto;
 }
 
-/* 右侧商品列占满剩余空间，内部scroll占满 */
-/* 右侧商品列：自己不滚，内部scroll填充并预留底部购物车高度 */
+/* 右侧商品列：支持滚动 - 取消固定高度 */
 .right-products {
   flex: 1;
-  height: 100%;
   min-width: 0;
-  overflow: hidden !important;
   position: relative;
 }
 .right-products .products-scroll {
-  position: absolute;
-  top: 0; right: 0; left: 0;
-  bottom: 160rpx; /* 直接用bottom预留购物车高度，避免内容被遮挡 */
   height: auto;
-  padding-bottom: 0;
+  padding-bottom: 160rpx; /* 用padding预留购物车高度，避免内容被遮挡 */
   box-sizing: border-box;
 }
 
@@ -2680,23 +2793,33 @@ page, body, html { overflow: hidden !important; height: 100% !important; }
 		display: flex;
 		position: relative;
 		
-		.shop-logo {
-			width: 156rpx;
-			height: 156rpx;
-			border-radius: 20rpx;
-			margin-right: 20rpx;
-			flex-shrink: 0;
-		}
+		.shop-logo-section {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-start;
+					margin-right: 20rpx;
+					flex-shrink: 0;
+					
+					.shop-logo {
+						width: 210rpx;
+						height: 210rpx;
+						border: 4rpx solid #FFF;
+						border-radius: 20rpx;
+						margin-top: -78rpx;
+					}
+				}
 		
 		.shop-details {
-			flex: 1;
-			padding-top: 4rpx;
+				flex: 1;
+				padding-top: 0;
 			
 	
 			
 			.shop-stats {
 				display: flex;
 				align-items: center;
+				margin-bottom: 12rpx;
+				margin-top: 10rpx;
 	
 				.stat-item {
 					display: flex;
@@ -2740,27 +2863,7 @@ page, body, html { overflow: hidden !important; height: 100% !important; }
 				}
 			}
 			
-			.shop-info-line {
-				display: flex;
-				align-items: center;
-				font-size: 20rpx;
-				color: #333333;
-				margin-bottom: 12rpx;
-				font-family: 'PingFang SC';
-				
-				.distance {
-					color: #333333;
-				}
-				
-				.divider {
-					margin: 0 12rpx;
-					color: #ddd;
-				}
-				
-				.sales {
-					color: #333333;
-				}
-			}
+
 			
 			.shop-address {
 				font-size: 24rpx;
@@ -2907,27 +3010,15 @@ page, body, html { overflow: hidden !important; height: 100% !important; }
 
 
 
-/* 主体内容区域：左右布局 */
-.main-content {
-	display: flex;
-	flex: 1;
-	background: #fff;
-	margin: 0 20rpx;
-	border-radius: 16rpx;
-	overflow: hidden;
-	box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-	/* 计算高度：100vh - 头部高度 - 搜索栏高度 - 底部购物车高度 - 间距 */
-	height: calc(100vh - 320rpx - 100rpx - 100rpx - 40rpx);
-}
+/* 主体内容区域：左右布局 - 移除重复定义，使用前面的flex布局 */
 
-/* 左侧分类区域 */
+/* 左侧分类区域 - 取消固定高度 */
 .left-categories {
 	width: 216rpx;
-	height: 100%;
 	background: #F4F4F4;
 	
 	.category-scroll {
-		height: 100%;
+		height: auto;
 		
 		.category-item {
 			padding: 30rpx 0;
@@ -2950,14 +3041,13 @@ page, body, html { overflow: hidden !important; height: 100% !important; }
 	}
 }
 
-/* 右侧商品区域 */
+/* 右侧商品区域 - 取消固定高度 */
 .right-products {
 	flex: 1;
-	height: 100%;
 	background: #fff;
 	
 	.products-scroll {
-		height: 100%;
+		height: auto;
 		/* 确保滚动到底部时能触发加载更多 */
 		padding-bottom: 20rpx;
 		
@@ -3428,6 +3518,29 @@ right: 0rpx;						width: 40rpx;
 				
 				&::after {
 					border: none;
+				}
+			}
+			
+			/* shop-info-line 新样式 */
+			.shop-info-line {
+				display: flex;
+				align-items: center;
+				padding: 16rpx 20rpx 0 20rpx;
+				font-size: 20rpx;
+				color: #333333;
+				font-family: 'PingFang SC';
+				
+				.distance {
+					color: #333333;
+				}
+				
+				.divider {
+					margin: 0 12rpx;
+					color: #ddd;
+				}
+				
+				.sales {
+					color: #333333;
 				}
 			}
 		}
@@ -3914,7 +4027,7 @@ right: 0rpx;						width: 40rpx;
 	border-bottom: 1rpx solid #F5F5F5 !important;
 	
 	.shop-main-info {
-		padding: 26rpx 20rpx !important;
+		padding: 30rpx 30rpx !important;
 		/* 保持组件内默认的店铺头像尺寸与间距，避免与布局冲突 */
 		
 		.shop-details {
@@ -3932,7 +4045,7 @@ right: 0rpx;						width: 40rpx;
 				.stat-item {
 					display: flex !important;
 					align-items: center !important;
-					margin-right: 18rpx !important;
+					margin-right: 32rpx !important;
 					
 					.stat-icon {
 						width: 40rpx !important;
@@ -3949,7 +4062,7 @@ right: 0rpx;						width: 40rpx;
 					}
 					
 					.stat-value {
-						font-size: 20rpx !important;
+						font-size: 24rpx !important;
 						color: #333333 !important;
 						font-family: 'PingFang SC' !important;
 					}
@@ -4311,6 +4424,41 @@ right: 0rpx;						width: 40rpx;
   height: 14px;
   /* 使用变量控制颜色 */
   color:  #FA4D0E;
+  fill: #FA4D0E;
+  flex-shrink: 0;
+  aspect-ratio: 5/7;
+  margin-right: 8rpx;
+}
+.category-name-text {
+  display: inline-block;
+}
+
+/* 价格行内的占位撑满空间，把购物车推到最右侧 */
+.product-price .price-spacer {
+  flex: 1;
+}
+
+/* 保留空格占位渲染（防止被折叠） */
+.sales-placeholder {
+  white-space: pre;
+}
+
+/* 控制“促销价”前缀：默认不显示，仅促销时显示 */
+.product-sales::before {
+  content: '';
+}
+.product-sales.promo::before {
+  content: '促销价';
+  font-size: 28rpx;
+}
+
+/* Notice marquee: one-line and auto scroll when overflowing */
+.notice-content { flex: 1; overflow: hidden; margin-left: 12rpx; }
+.marquee { display: inline-flex; white-space: nowrap; }
+.marquee-item { padding-right: 40rpx; }
+.marquee.scrolling { animation-name: marqueeX; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes marqueeX { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>0E;
   fill: #FA4D0E;
   flex-shrink: 0;
   aspect-ratio: 5/7;

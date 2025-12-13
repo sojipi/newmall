@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Shop.vue 修复验证</title>
+</head>
+<body>
+    <h1>Shop.vue 修复验证</h1>
+    <h2>修复的问题：</h2>
+    <ul>
+        <li>✅ 修复了CSS语法错误：删除了孤立的CSS属性</li>
+        <li>✅ 修复了事件处理函数名称不匹配：将 @change="onVideoChange" 改为 @change="onVideoSwiperChange"</li>
+    </ul>
+    
+    <h2>错误分析：</h2>
+    <p>原始错误：TypeError: Cannot read properties of undefined (reading 'apply')</p>
+    <p>错误原因：swiper组件绑定了@change="onVideoChange"，但在methods中只有onVideoSwiperChange方法</p>
+    
+    <h2>修复详情：</h2>
+    <p>文件：pages/shop/shop.vue 第160行</p>
+    <p>修改前：@change="onVideoChange"</p>
+    <p>修改后：@change="onVideoSwiperChange"</p>
+    
+    <h2>CSS修复：</h2>
+    <p>删除了孤立的CSS属性，这些属性被错误地放置在.products-section-header选择器外部</p>
+    
+    <p><strong>状态：修复完成</strong></p>
+</body>
+</html>

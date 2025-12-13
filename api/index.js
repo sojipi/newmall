@@ -93,7 +93,7 @@ export const storeApi = {
    */
   async getStoreCenterInfo(data = {}) {
     // 支持多种调用方式：直接传入原始数据或已加密数据
-    return compatibleEncryptedPost('appuser/mini_store/baseInfo', data)
+    return compatibleEncryptedPost('appuser/mini_store/getStoreCenterInfo', data)
   },
 
   /**

@@ -32,3 +32,4 @@ pages/test/oss-upload.vue
 manifest.json
 project.config.json
 project.private.config.json
+/node_modules

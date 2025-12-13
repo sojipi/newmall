@@ -1,4 +1,4 @@
-﻿﻿<template>
+﻿<template>
 	<view class="shop-container">
 		<!-- 轮播图 -->
 		<view class="carousel" v-if="carouselList && carouselList.length > 0">
@@ -1105,10 +1105,7 @@ export default {
 					// 更新商品列表
 					this.newGoodList = this.formatProductList(infoList.newGoodList || []);
 					this.promotionGoodList = this.formatProductList(infoList.promotionGoodList || []);
-					// 如果基础信息接口没有返回商品，则使用中心信息的推荐商品
-					if (this.recommendedGoodList.length === 0) {
-						// 初始化不回落到中心信息的推荐商品（统一由分类接口“全部”填充）
-					}
+					this.recommendedGoodList= this.formatProductList(infoList.recommendedGoodList || []);
 					this.activityList = infoList.activityList || [];
 				}
 			} catch (error) {

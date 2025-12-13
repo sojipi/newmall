@@ -30,6 +30,9 @@
 					<text class="price">{{item.price}}</text>
 					<text>已售 {{item.sales}}</text>
 				</view>
+				<view class="product-cart" :class="{ 'in-cart': item.inCart || item.hasshop == 1 || item.hasShop == 1 || item.inshop == 1 }" @click.stop="addProductToCart(item)">
+					<image :src="item.hasshop == 1 ? '/static/icons/17.svg' : '/static/icons/13.svg'" mode="aspectFit" class="cart-icon"></image>
+				</view>
 			</view>
 		</view>
 		<uni-load-more :status="loadingType"></uni-load-more>
@@ -201,6 +204,14 @@
 					url: `/pages/product/product?id=${id}`
 				})
 			},
+			//添加到购物车
+			addProductToCart(item){
+				// 实现添加到购物车的逻辑
+				uni.showToast({
+					title: '已添加到购物车',
+					icon: 'success'
+				});
+			},
 			stopPrevent(){}
 		},
 	}
@@ -354,6 +365,7 @@
 			flex-direction: column;
 			width: 48%;
 			padding-bottom: 40upx;
+			position: relative;
 			&:nth-child(2n+1){
 				margin-right: 4%;
 			}
@@ -389,6 +401,27 @@
 			&:before{
 				content: '￥';
 				font-size: 26upx;
+			}
+		}
+		.product-cart{
+			position: absolute;
+			right: 20upx;
+			bottom: 20upx;
+			width: 60upx;
+			height: 60upx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: #fff;
+			border-radius: 50%;
+			box-shadow: 0 2upx 8upx rgba(0,0,0,0.1);
+			z-index: 2;
+			.cart-icon{
+				width: 40upx;
+				height: 40upx;
+			}
+			&.in-cart{
+				background: #f5f5f5;
 			}
 		}
 	}

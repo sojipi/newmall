@@ -127,8 +127,72 @@
 			<text class="search-btn" @click="searchProducts" style="color: #333; font-size: 28rpx; margin-left: 16rpx; cursor: pointer;">搜索</text>
 		</view>
 
-		<!-- 主体内容区域：左右布局 -->
-		<view class="main-content">
+		<!-- 商铺中心信息 -->
+		<view class="store-center">
+			<!-- 店铺展示 -->
+			<view class="store-banner">
+				<h2>店铺展示</h2>
+				<view class="banner-list">
+					<view class="banner-item" v-for="(image, index) in storeCenterInfo.bannerList" :key="index">
+						<image :src="image" mode="aspectFit"></image>
+					</view>
+				</view>
+			</view>
+
+			<!-- 新品上市 -->
+			<view class="new-products">
+				<h2>新品上市</h2>
+				<view class="product-list">
+					<view class="product-card" v-for="(product, index) in newGoodList" :key="index">
+						<view class="product-image">
+							<image :src="product.image" mode="aspectFit"></image>
+						</view>
+						<view class="product-name">{{ product.title }}</view>
+						<view class="product-price">¥{{ product.price }}</view>
+						<view class="add-to-cart" @click="addProductToCart(product)">
+							<image src="/static/icons/cart.svg" mode="aspectFit"></image>
+						</view>
+					</view>
+				</view>
+			</view>
+
+			<!-- 正在促销 -->
+			<view class="promotion-products">
+				<h2>正在促销</h2>
+				<view class="product-list">
+					<view class="product-card" v-for="(product, index) in promotionGoodList" :key="index">
+						<view class="product-image">
+							<image :src="product.image" mode="aspectFit"></image>
+						</view>
+						<view class="product-name">{{ product.title }}</view>
+						<view class="product-price">¥{{ product.price }}</view>
+						<view class="add-to-cart" @click="addProductToCart(product)">
+							<image src="/static/icons/cart.svg" mode="aspectFit"></image>
+						</view>
+					</view>
+				</view>
+			</view>
+
+			<!-- 为你推荐 -->
+			<view class="recommended-products">
+				<h2>为你推荐</h2>
+				<view class="recommended-list">
+					<view class="recommended-card" v-for="(product, index) in recommendedGoodList.slice(0, 2)" :key="index">
+						<view class="product-image">
+							<image :src="product.image" mode="aspectFit"></image>
+						</view>
+						<view class="product-name">{{ product.title }}</view>
+						<view class="product-price">¥{{ product.price }}</view>
+						<view class="add-to-cart" @click="addProductToCart(product)">
+							<image src="/static/icons/cart.svg" mode="aspectFit"></image>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- 主体内容区域：左右布局（隐藏） -->
+		<view class="main-content" style="display: none;">
 			<!-- 左侧分类 -->
 			<view class="left-categories">
 				<scroll-view scroll-y class="category-scroll">
@@ -221,7 +285,7 @@
 										<view class="product-sales" v-else>
 											<text class="sales-placeholder"> </text>
 										</view>
-										<view class="product-cart" :class="{ 'in-cart': item.inCart || item.hasshop == 1 || item.hasShop == 1 || item.inshop == 1 }" @click.stop="showSpecModal(item)">
+										<view class="product-cart" :class="{ 'in-cart': item.inCart || item.hasshop == 1 || item.hasShop == 1 || item.inshop == 1 }" @click.stop="addProductToCart(item)">
 											<image :src="item.hasshop == 1 ? '/static/icons/17.svg' : '/static/icons/13.svg'" mode="aspectFit" class="cart-icon"></image>
 										</view>
 									</view>
@@ -496,6 +560,12 @@ export default {
 				secondAdverImg: '',
 				serviceImg: ''
   },
+			storeCenterInfo: {
+				bannerList: [],
+				newGoodList: [],
+				promotionGoodList: [],
+				recommendedGoodList: []
+			},
 			categories: [], // 分类列表将从接口获取
 			productsList: [
 				{
@@ -1078,9 +1148,12 @@ export default {
 		// 加载商铺中心信息
 		async loadStoreCenterInfo() {
 			try {
+				// 从Vuex中获取用户ID
+				const userId = this.$store.state.userInfo.id || this.$store.state.userInfo.userId || '1098828115548966912';
+				
 				const requestData = {
 					storeId: this.shopId,
-					userId: '1098828115548966912' // 这里应该从用户信息中获取
+					userId: userId
 				};
 				
 				console.log('请求商铺中心信息:', requestData);
@@ -1103,10 +1176,24 @@ export default {
 					};
 					
 					// 更新商品列表
-					this.newGoodList = this.formatProductList(infoList.newGoodList || []);
-					this.promotionGoodList = this.formatProductList(infoList.promotionGoodList || []);
-					this.recommendedGoodList= this.formatProductList(infoList.recommendedGoodList || []);
-					this.activityList = infoList.activityList || [];
+				this.newGoodList = this.formatProductList(infoList.newGoodList || []);
+				this.promotionGoodList = this.formatProductList(infoList.promotionGoodList || []);
+				this.recommendedGoodList= this.formatProductList(infoList.recommendedGoodList || []);
+				this.activityList = infoList.activityList || [];
+				
+				// 更新storeCenterInfo数据
+				this.storeCenterInfo = {
+					bannerList: infoList.bannerList || [infoList.firstAdverImg, infoList.secondAdverImg, infoList.advertiseImg].filter(Boolean),
+					newGoodList: this.newGoodList,
+					promotionGoodList: this.promotionGoodList,
+					recommendedGoodList: this.recommendedGoodList
+				};
+				
+				// 更新Vuex中的商铺中心数据
+				await this.$store.dispatch('updateStoreCenterData', {
+					responseData: result.body,
+					storeId: this.shopId
+				});
 				}
 			} catch (error) {
 				console.error('加载商铺中心信息失败:', error);
@@ -1747,6 +1834,23 @@ export default {
 			// 关闭弹窗
 			this.hideSpecModal();
 		},
+		
+		// 简化的添加购物车方法，用于新页面商品
+		async addProductToCart(product) {
+			this.selectedProduct = product;
+			this.selectedColor = '';
+			this.selectedSize = '';
+			this.quantity = 1;
+			
+			// 检查商品是否有规格
+			if (product.specs && product.specs.length > 0) {
+				// 显示规格选择弹窗
+				this.showSpecModal(product);
+			} else {
+				// 直接加入购物车
+				await this.insertCartWithoutSpec();
+			}
+		},
 
 		// 无规格：直接调用后端接口加入购物车
   async insertCartWithoutSpec() {
@@ -1754,7 +1858,9 @@ export default {
       if (String(ut) === '2') {
         if (!this.loginRedirected) {
           this.loginRedirected = true
-          uni.navigateTo({ url: '/pages/login/login' })
+          uni.navigateTo({ 
+            url: `/pages/login/login?redirect=/pages/shop/shop&productId=${this.selectedProduct.id}` 
+          })
 		  return
 
         }
@@ -2001,7 +2107,7 @@ toggleCartDrawer() {
 			if (this.cartCount > 0) {
 				try {
 					// 获取当前店铺的购物车商品（只显示当前店铺的商品）
-					let currentShopItems = this.cartItems.filter(item => item.selected);
+let currentShopItems = this.cartItems.filter(item => item.productId === this.selectedProduct.id);
 					
 					if (currentShopItems.length === 0) {
 						uni.showToast({
@@ -3003,6 +3109,177 @@ page, body, html { height: auto !important; }
 /* 店铺信息展示部分 - 删除，不再需要 */
 .shop-info-sections {
 	display: none;
+}
+
+/* 新页面样式 */
+.store-center {
+	padding: 20rpx;
+}
+
+/* 店铺展示 */
+.store-banner {
+	margin-bottom: 30rpx;
+}
+
+.store-banner h2 {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #323233;
+	margin-bottom: 20rpx;
+}
+
+.banner-list {
+	display: flex;
+	overflow-x: scroll;
+	gap: 20rpx;
+	padding-bottom: 10rpx;
+}
+
+.banner-item {
+	flex-shrink: 0;
+	width: 335rpx;
+	height: 200rpx;
+}
+
+.banner-item image {
+	width: 100%;
+	height: 100%;
+	border-radius: 10rpx;
+}
+
+/* 新品上市 */
+.new-products {
+	margin-bottom: 30rpx;
+}
+
+.new-products h2 {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #323233;
+	margin-bottom: 20rpx;
+}
+
+.product-list {
+	display: flex;
+	overflow-x: scroll;
+	gap: 20rpx;
+	padding-bottom: 10rpx;
+}
+
+.product-card {
+	flex-shrink: 0;
+	width: 150rpx;
+}
+
+.product-card .product-image {
+	width: 150rpx;
+	height: 150rpx;
+	margin-bottom: 10rpx;
+}
+
+.product-card .product-image image {
+	width: 100%;
+	height: 100%;
+	border-radius: 10rpx;
+}
+
+.product-card .product-name {
+	font-size: 24rpx;
+	color: #323233;
+	margin-bottom: 10rpx;
+	line-height: 1.2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.product-card .product-price {
+	font-size: 28rpx;
+	font-weight: 600;
+	color: #FA4D0E;
+	margin-bottom: 10rpx;
+}
+
+.product-card .add-to-cart {
+	width: 40rpx;
+	height: 40rpx;
+}
+
+.product-card .add-to-cart image {
+	width: 100%;
+	height: 100%;
+}
+
+/* 正在促销 */
+.promotion-products {
+	margin-bottom: 30rpx;
+}
+
+.promotion-products h2 {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #323233;
+	margin-bottom: 20rpx;
+}
+
+/* 为你推荐 */
+.recommended-products {
+	margin-bottom: 30rpx;
+}
+
+.recommended-products h2 {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #323233;
+	margin-bottom: 20rpx;
+}
+
+.recommended-list {
+	display: flex;
+	gap: 20rpx;
+}
+
+.recommended-card {
+	flex: 1;
+}
+
+.recommended-card .product-image {
+	width: 100%;
+	height: 200rpx;
+	margin-bottom: 10rpx;
+}
+
+.recommended-card .product-image image {
+	width: 100%;
+	height: 100%;
+	border-radius: 10rpx;
+}
+
+.recommended-card .product-name {
+	font-size: 24rpx;
+	color: #323233;
+	margin-bottom: 10rpx;
+	line-height: 1.2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.recommended-card .product-price {
+	font-size: 28rpx;
+	font-weight: 600;
+	color: #FA4D0E;
+	margin-bottom: 10rpx;
+}
+
+.recommended-card .add-to-cart {
+	width: 40rpx;
+	height: 40rpx;
+}
+
+.recommended-card .add-to-cart image {
+	width: 100%;
+	height: 100%;
 }
 
 

@@ -127,114 +127,65 @@
 			<text class="search-btn" @click="searchProducts" style="color: #333; font-size: 28rpx; margin-left: 16rpx; cursor: pointer;">搜索</text>
 		</view>
 
-		<!-- 主体内容区域：左右布局 -->
-		<view class="main-content">
-			<!-- 左侧分类 -->
-			<view class="left-categories">
-				<scroll-view scroll-y class="category-scroll">
-					<view 
-						v-for="(item, index) in categories" 
-						:key="index"
-						class="category-item"
-						:class="{ active: currentCategoryIndex === index }"
-						@click="switchCategory(index)"
-					>
-						<!-- 分类名为“团购”时，左侧显示图标 -->
-						<svg v-if="(item.categoryName || item.name) === '团购'" class="group-buy-svg" xmlns="http://www.w3.org/2000/svg" width="10" height="14" viewBox="0 0 10 15" fill="none">
-							<path d="M10 8.9175V9.58167C9.99024 9.614 9.9783 9.64627 9.97177 9.67932C9.90482 10.0303 9.86712 10.3905 9.76611 10.7312C9.46657 11.7365 8.90527 12.5743 8.11837 13.2582C7.51146 13.7862 6.82847 14.1666 6.04768 14.3538C5.79095 14.4155 5.52769 14.4519 5.26728 14.5H4.61254C4.58066 14.49 4.54804 14.4749 4.51551 14.4728C3.82412 14.4291 3.16901 14.2466 2.55449 13.9282C1.39274 13.3284 0.554759 12.4351 0.172029 11.1501C0.0905105 10.8755 0.0565277 10.5876 0 10.3057V9.67198C0.0246412 9.51627 0.0459726 9.3592 0.0749904 9.20356C0.198822 8.52359 0.49687 7.92147 0.891571 7.3656C1.26387 6.84242 1.65931 6.33578 2.01238 5.79934C2.39408 5.21747 2.57876 4.57159 2.47052 3.86343C2.44919 3.72353 2.42922 3.58365 2.40824 3.44448C2.42233 3.44082 2.43647 3.43792 2.45063 3.43383C3.3027 4.3392 3.44141 5.45058 3.31971 6.65155C3.35089 6.61776 3.37697 6.59424 3.39687 6.56707C4.12007 5.57542 4.43073 4.47991 4.19499 3.25284C4.04515 2.47231 3.72097 1.77063 3.18468 1.1873C2.95178 0.934705 2.67004 0.728026 2.41037 0.5H2.67837C2.70044 0.509172 2.72113 0.524982 2.74353 0.527163C3.21504 0.568234 3.65795 0.715852 4.07989 0.923332C5.04489 1.39693 5.82714 2.09706 6.48153 2.95108C7.44336 4.20775 8.06879 5.60184 8.19264 7.20698C8.24012 7.81973 8.17848 8.41523 8.01737 9.0027C7.95653 9.22519 7.87069 9.44032 7.79211 9.67196C8.10423 9.53722 8.34148 9.33129 8.52473 9.06437C9.07123 8.26657 9.224 7.37694 9.10017 6.39343C9.14041 6.44076 9.16102 6.45948 9.17509 6.48294C9.50429 7.01019 9.75054 7.57262 9.87911 8.18391C9.93018 8.42586 9.95984 8.67339 10 8.9175ZM4.85188 7.74779C4.83959 7.75661 4.82615 7.76578 4.81352 7.7746C4.79649 8.01696 4.78378 8.25962 4.76065 8.50191C4.72659 8.87164 4.63932 9.22812 4.46872 9.55969C4.26012 9.96576 3.91145 10.2183 3.52498 10.4192C3.10822 10.6372 2.84568 10.9486 2.81162 11.4402C2.77615 11.9457 2.92605 12.3705 3.32802 12.6811C3.70464 12.9719 4.14462 13.0667 4.61102 13.0509C5.35562 13.0263 5.91038 12.6675 6.13278 11.912C6.29247 11.3697 6.26639 10.8237 6.15957 10.2778C6.0136 9.52956 5.74632 8.83204 5.28896 8.22075C5.16046 8.04994 4.9982 7.90493 4.85188 7.74779Z" fill="currentColor"/>
-						</svg>
-						<text class="category-name-text">{{ item.categoryName || item.name }}</text>
+	
+
+		<!-- 新页面内容 -->
+		<view class="new-content">
+			<!-- 店铺展示 -->
+			<view class="store-showcase">
+				<text class="section-title">店铺展示</text>
+				<scroll-view scroll-x class="store-images-scroll">
+					<view class="store-images">
+						<image :src="image" mode="aspectFill" class="store-image" v-for="(image, index) in storeImages" :key="index"></image>
 					</view>
 				</scroll-view>
 			</view>
 
-			<!-- 右侧商品列表 -->
-			<view class="right-products">
-				<scroll-view scroll-y class="products-scroll" @scrolltolower="loadMoreProducts" lower-threshold="50">
-
-					<view class="products-list">
-						<!-- 普通商品列表 -->
-						<view
-							v-for="(item, index) in currentProducts"
-							:key="index"
-							:class="['product-item', { 'group-buying-item': item.isGroupBuying == 1 }]"
-							@click="goToProduct(item)"
-						>
-							<!-- 团购商品样式 -->
-							<template v-if="item.isGroupBuying == 1">
-								<view class="group-buying-card">
-									<view class="group-product-main">
-										<view class="group-product-image">
-											<image :src="item.image || item.fileUrl" mode="aspectFill" class="group-img"></image>
-										</view>
-										<view class="group-product-details">
-											<text class="group-product-title">{{ item.title || item.commodityName }}</text>
-											<view class="group-buying-status">
-												<text class="group-status-text">
-													<text class="highlight-text">{{ (item.groupBuying && item.groupBuying.count) || 5 }}人成团</text>
-													<text class="normal-text">/{{ (item.groupBuying && item.groupBuying.groupBuyingNum) || 3 }}人开团</text>
-												</text>
-												<view class="group-user-avatars" v-if="item.gbOrderList && item.gbOrderList.length > 0">
-													<image
-														v-for="(user, index) in item.gbOrderList.slice(0, 3)"
-														:key="index"
-														:src="getValidAvatarUrl2(user.userAvatar || user.useravatar || user.avatar || user.headImg || user.headImage || user.headImgUrl || user.face || user.photo || user.icon)"
-														mode="aspectFill"
-														class="user-avatar"
-														@error="onAvatarError($event, user)"
-														@load="handleAvatarLoad"
-													></image>
-												</view>
-											</view>
-											<text class="group-deadline">截至：{{ formatGroupDeadline(item.groupBuying && item.groupBuying.endTime) }}</text>
-										</view>
-									</view>
-									<view class="group-buying-action">
-										<view class="group-pricing">
-											<text class="group-price-label">开团价</text>
-											<text class="group-price-value">¥{{ getGroupBuyingPrice(item) }}</text>
-										</view>
-										<view class="group-action-btn" @click.stop="joinGroupBuying(item)">
-											<image src="/static/icons/Group.png" mode="aspectFit" class="group-btn-img"></image>
-										</view>
-									</view>
-								</view>
-							</template>
-
-							<!-- 普通商品样式 -->
-							<template v-else>
-								<view class="product-image">
-									<image :src="item.image" mode="aspectFill"></image>
-									<image v-if="item.isPromotion == 1" class="product-tag-img" src="/static/icons/12.svg" mode="aspectFit"></image>
-									<view class="product-tag" v-else-if="item.tag">{{ item.tag }}</view>
-								</view>
-								<view class="product-info">
-									<text class="product-title">{{ item.title }}</text>
-									<view class="product-price">
-										<text class="price">¥{{ item.price }}</text>
-										<text class="original-price" v-if="item.originalPrice">¥{{ item.originalPrice }}</text>
-									</view>
-									<view class="product-bottom-row">
-										<view class="product-sales" v-if="item.isPromotion == 1 && item.promotionPrice">
-											<text>促销价¥{{ ('' + item.promotionPrice).replace('¥', '') }}</text>
-										</view>
-										<view class="product-sales" v-else>
-											<text class="sales-placeholder"> </text>
-										</view>
-										<view class="product-cart" :class="{ 'in-cart': item.inCart || item.hasshop == 1 || item.hasShop == 1 || item.inshop == 1 }" @click.stop="showSpecModal(item)">
-											<image :src="item.hasshop == 1 ? '/static/icons/17.svg' : '/static/icons/13.svg'" mode="aspectFit" class="cart-icon"></image>
-										</view>
-									</view>
-								</view>
-							</template>
+			<!-- 新品上市 -->
+			<view class="new-products">
+				<text class="section-title">新品上市</text>
+				<scroll-view scroll-x class="product-slider">
+					<view class="product-card" v-for="product in newGoodList" :key="product.id">
+						<image :src="product.image" mode="aspectFill" class="product-card-image"></image>
+						<text class="product-card-title">{{ product.name }}</text>
+						<text class="product-card-price">￥{{ product.price }}</text>
+						<view class="add-to-cart-btn" @click="addToCart(product)">
+							<image src="/static/icons/13.svg" mode="aspectFit" class="cart-icon"></image>
 						</view>
 					</view>
-					<!-- 加载更多提示 -->
-					<view class="load-more-container" v-if="currentProducts.length > 0">
-						<!-- <text v-if="isLoadingProducts">正在加载更多商品...</text>
-						<text v-else-if="hasMoreProducts">上拉加载更多</text> -->
+				</scroll-view>
+			</view>
+
+			<!-- 正在促销 -->
+			<view class="promotion-products">
+				<text class="section-title">正在促销</text>
+				<scroll-view scroll-x class="product-slider">
+					<view class="product-card" v-for="product in promotionGoodList" :key="product.id">
+						<image :src="product.image" mode="aspectFill" class="product-card-image"></image>
+						<text class="product-card-title">{{ product.name }}</text>
+						<text class="product-card-price">￥{{ product.price }}</text>
+						<view class="add-to-cart-btn" @click="addToCart(product)">
+							<image src="/static/icons/13.svg" mode="aspectFit" class="cart-icon"></image>
+						</view>
 					</view>
 				</scroll-view>
+			</view>
+
+			<!-- 为你推荐 -->
+			<view class="recommended-products">
+				<text class="section-title">为你推荐</text>
+				<view class="recommended-list">
+					<view class="recommended-item" v-for="product in recommendedGoodList.slice(0, 2)" :key="product.id">
+						<image :src="product.image" mode="aspectFill" class="recommended-image"></image>
+						<view class="recommended-info">
+							<text class="recommended-title">{{ product.name }}</text>
+							<text class="recommended-price">￥{{ product.price }}</text>
+							<view class="add-to-cart-btn" @click="addToCart(product)">
+								<image src="/static/icons/13.svg" mode="aspectFit" class="cart-icon"></image>
+							</view>
+						</view>
+					</view>
+				</view>
 			</view>
 		</view>
 
@@ -560,10 +511,22 @@ export default {
 				}
 			],
 			// 接口数据字段
-			newGoodList: [],
-			promotionGoodList: [],
-			recommendedGoodList: [],
+			newGoodList: [
+				{ id: 1, name: 'iPhone 15 Pro Max', price: 9999, image: '/static/temp/c1.png' },
+				{ id: 2, name: '华为 Mate60 Pro', price: 6999, image: '/static/temp/c2.png' },
+				{ id: 3, name: 'MacBook Pro 14', price: 14999, image: '/static/temp/c3.png' }
+			],
+			promotionGoodList: [
+				{ id: 4, name: 'AirPods Pro 2', price: 1899, image: '/static/temp/c4.png' },
+				{ id: 5, name: 'Apple Watch Series 9', price: 2999, image: '/static/temp/c5.png' },
+				{ id: 6, name: 'PlayStation 5', price: 3899, image: '/static/temp/c6.png' }
+			],
+			recommendedGoodList: [
+				{ id: 7, name: 'iPad Pro 11', price: 7999, image: '/static/temp/c7.png' },
+				{ id: 8, name: '三星 Galaxy S24', price: 6499, image: '/static/temp/c8.png' }
+			],
 			activityList: [],
+			storeImages: [], // 店铺展示图片
 			// 分页相关
 			currentPage: 1, // 当前页码，从1开始
 			pageSize: 10, // 每页数量，设置为10
@@ -658,10 +621,13 @@ export default {
 		// 申请定位权限并获取位置
 		this.requestLocationPermission();
 		// 加载默认商品列表（全部分类）
-		this.loadCategoryCommodityList('', 1, null, false);
+			this.loadCategoryCommodityList('', 1, null, false);
 
-		// 添加团购测试数据
-		this.addGroupBuyingTestData();
+			// 添加团购测试数据
+			this.addGroupBuyingTestData();
+
+			// 初始化店铺展示图片
+			this.storeImages = ['/static/temp/c1.png', '/static/temp/c2.png', '/static/temp/c3.png'];
 
 		// 初始化悬浮按钮位置与屏幕高度
 		try {
@@ -739,6 +705,14 @@ export default {
 		},
 		closeQrcodeModal() {
 			this.showQrcodeModal = false;
+		},
+		// 加入购物车
+		addToCart(product) {
+			// 简单实现，可根据实际情况扩展
+			uni.showToast({
+				title: '已加入购物车',
+				icon: 'success'
+			});
 		},
 		saveQrcodeImage() {
 			const src = this.qrcodeUrl;
@@ -3008,6 +2982,127 @@ page, body, html { height: auto !important; }
 
 
 /* 主体内容区域：左右布局 - 移除重复定义，使用前面的flex布局 */
+
+/* 新页面内容样式 */
+.new-content {
+	padding: 20rpx;
+	background-color: #F5F5F5;
+}
+
+.section-title {
+	font-size: 32rpx;
+	font-weight: bold;
+	margin-bottom: 20rpx;
+	color: #333;
+}
+
+/* 店铺展示 */
+.store-showcase {
+	margin-bottom: 40rpx;
+}
+
+.store-images-scroll {
+	height: 200rpx;
+}
+
+.store-images {
+	display: flex;
+}
+
+.store-image {
+	width: 300rpx;
+	height: 200rpx;
+	margin-right: 20rpx;
+	border-radius: 10rpx;
+}
+
+/* 新品上市和正在促销 */
+.new-products,
+.promotion-products {
+	margin-bottom: 40rpx;
+}
+
+.product-slider {
+	height: 300rpx;
+}
+
+.product-card {
+	width: 200rpx;
+	height: 300rpx;
+	margin-right: 20rpx;
+	background-color: #fff;
+	border-radius: 10rpx;
+	padding: 10rpx;
+}
+
+.product-card-image {
+	width: 180rpx;
+	height: 180rpx;
+	border-radius: 10rpx;
+	margin-bottom: 10rpx;
+}
+
+.product-card-title {
+	font-size: 24rpx;
+	color: #333;
+	margin-bottom: 10rpx;
+}
+
+.product-card-price {
+	font-size: 28rpx;
+	color: #FA4D0E;
+	font-weight: bold;
+	margin-bottom: 10rpx;
+}
+
+.add-to-cart-btn {
+	width: 50rpx;
+	height: 50rpx;
+	background-color: #FA4D0E;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.cart-icon {
+	width: 30rpx;
+	height: 30rpx;
+}
+
+/* 为你推荐 */
+.recommended-list {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.recommended-item {
+	width: 48%;
+	background-color: #fff;
+	border-radius: 10rpx;
+	padding: 10rpx;
+}
+
+.recommended-image {
+	width: 100%;
+	height: 200rpx;
+	border-radius: 10rpx;
+	margin-bottom: 10rpx;
+}
+
+.recommended-title {
+	font-size: 24rpx;
+	color: #333;
+	margin-bottom: 10rpx;
+}
+
+.recommended-price {
+	font-size: 28rpx;
+	color: #FA4D0E;
+	font-weight: bold;
+	margin-bottom: 10rpx;
+}
 
 /* 左侧分类区域 - 取消固定高度 */
 .left-categories {
